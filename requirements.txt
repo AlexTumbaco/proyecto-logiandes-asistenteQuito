@@ -1,0 +1,26 @@
+# Versiones verificadas con Python 3.14.8 en Windows.
+# Consola, agentes y almacenamiento vectorial
+langchain==1.5.2
+langchain-core==1.8.5
+langgraph==1.2.25
+langchain-google-genai==4.5.4
+langchain-chroma==1.2.0
+chromadb==1.5.9
+pydantic==2.14.4
+python-dotenv==1.2.4
+
+# Grafo, optimización y mapa
+osmnx==2.2.0
+networkx==3.6.1
+numpy==2.4.4
+scikit-learn==1.9.1
+folium==1.0.0
+branca==0.8.2
+pillow==13.0.0
+
+# Notebook en VS Code o en el navegador
+notebook==7.6.4
+ipykernel==7.4.0
+ipywidgets==8.1.9
+ipython==9.18.0
+markdown-it-py==4.3.0
