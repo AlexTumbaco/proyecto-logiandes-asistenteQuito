@@ -103,7 +103,19 @@ En una prueba local con las 51 fichas originales se compararon `k=1` y `k=5` usa
 
 Para este conjunto, `k=5` conserva las alternativas de «San» y permite pedir una aclaración. En los otros dos casos, `k=1` ya recuperaba el mercado esperado. La configuración del proyecto usa `TOP_K_LUGARES=5` y `TOP_K_NORMATIVA=3`.
 
-**Caso de fallo semántico simulado.** En una prueba de degradación con los embeddings deterministas de la suite y una colección Chroma temporal, la consulta `san rroque` recuperó **Alangasí** como primer resultado al ordenar solo por similitud vectorial. El ranking léxico del proyecto ubicó **San Roque** primero. En producción, el buscador combina ambos puntajes y el orquestador solicita aclaración cuando el resultado es ambiguo. La medición anterior corresponde a la parte léxica y a una simulación controlada. La comparación con embeddings de Gemini usando `k=1` y `k=5` queda pendiente.
+**Caso de fallo semántico simulado.** En una prueba de degradación con los embeddings deterministas de la suite y una colección Chroma temporal, la consulta `san rroque` recuperó **Alangasí** como primer resultado al ordenar solo por similitud vectorial. El ranking léxico del proyecto ubicó **San Roque** primero. En producción, el buscador combina ambos puntajes y el orquestador solicita aclaración cuando el resultado es ambiguo. La medición anterior corresponde a la parte léxica y a una simulación controlada.
+
+### Prueba de búsqueda de lugares con embeddings de Gemini
+
+El notebook compara la similitud entre los embeddings de cada consulta y los de los lugares registrados en Quito. Con `k=1`, la búsqueda devuelve el mejor candidato (el primero de cada fila). Con `k=5`, muestra los cinco primeros (la fila completa), ordenados de mayor a menor similitud.
+
+| Consulta | 1.º | 2.º | 3.º | 4.º | 5.º |
+| --- | --- | --- | --- | --- | --- |
+| `San` | San Juan (0.718) | San Francisco (0.711) | San Antonio de Pichincha (0.709) | San Roque (0.708) | Solanda (0.300) |
+| `san rroque` | San Roque (0.776) | San Francisco (0.567) | San Juan (0.552) | San Antonio de Pichincha (0.428) | Toctiuco (0.352) |
+| `Inaquito` | Iñaquito (0.835) | Rumiñahui (0.590) | Quito Sur (0.587) | Ciudadela Ibarra (0.418) | Bellavista (0.412) |
+
+La consulta `San` es ambigua: apenas 0.010 puntos separan al primer candidato del cuarto. Aunque San Juan encabeza la lista, conviene pedir una aclaración antes de elegir el lugar.
 
 ### Contexto, modelo y costo de la conversación
 
