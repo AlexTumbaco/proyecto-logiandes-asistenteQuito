@@ -2,12 +2,13 @@
 
 Proyecto final del Semillero de Inteligencia Artificial 2026, Equipo 1. El asistente consulta la normativa de LogiAndes, ubica mercados, interpreta notas de pedido y planifica despachos sobre el grafo de OpenStreetMap incluido. La interfaz está disponible en consola y en un notebook.
 
-**Integrantes confirmados**
+**Integrantes**
 
 - Alex Tumbaco
 - Erick Vazques
 - Carlos Paredes
-- Cristhian Ochoa
+
+**Link del video** [Demostración de LogiAndes](https://drive.google.com/file/d/1x_z0vu_fjAC6wWLazEhPsHyv_U_69yr6/view?usp=sharing)
 
 ## Instalación y ejecución en Windows
 
