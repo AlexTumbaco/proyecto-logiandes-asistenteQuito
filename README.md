@@ -9,50 +9,181 @@ Proyecto final del Semillero de Inteligencia Artificial 2026, Equipo 1. El asist
 - Carlos Paredes
 - Cristhian Ochoa
 
-## Instalación en Windows
+## Instalación y ejecución en Windows
 
-Abre PowerShell en la carpeta donde están `main.py` y `requirements.txt`. La versión verificada es **Python 3.14.8**. Crea el entorno en una ruta corta para evitar errores de Windows al instalar archivos de JupyterLab en carpetas anidadas.
+### 1. Requisitos previos
+
+Antes de iniciar, asegúrate de tener instalado:
+
+- **Python 3.14.8 o 3.12.10 (version verificada)**, versión utilizada para verificar el funcionamiento del proyecto.
+- **PowerShell**, disponible en Windows.
+- **Visual Studio Code** y las extensiones Python y Jupyter, si deseas utilizar el notebook.
+- Una clave de **Google AI Studio**, necesaria para utilizar los modelos Gemini.
+
+Abre PowerShell desde la carpeta del proyecto, donde se encuentran `main.py` y `requirements.txt`.
+
+### 2. Crear el entorno virtual (primera instalación)
+
+Para evitar conflictos entre las bibliotecas de Python de otros proyectos, se utiliza un entorno virtual independiente. En este proyecto se crea en una ubicación externa a la carpeta del repositorio.
+
+Primero, define la ruta del entorno:
 
 ```powershell
 $venv = Join-Path $env:USERPROFILE 'logi-venv'
+```
+
+Comprueba qué versión de Python está utilizando PowerShell:
+
+```powershell
 python --version
+```
+
+Crea el entorno virtual:
+
+```powershell
 python -m venv $venv
+```
+
+Si el comando `python` no reconoce la versión deseada o abre Microsoft Store, puedes utilizar directamente la ruta del intérprete instalado. Por ejemplo, para Python 3.14:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe" -m venv $venv
+```
+
+Esta ruta utiliza la carpeta del usuario de Windows, por lo que no necesitas reemplazar manualmente el nombre del usuario.
+
+Comprueba que el entorno se haya creado correctamente:
+
+```powershell
+& "$venv\Scripts\python.exe" --version
+```
+
+### 3. Instalar las dependencias
+
+**Opcional: actualizar pip**, el administrador de paquetes de Python. No es obligatorio para instalar las dependencias del proyecto:
+
+```powershell
+& "$venv\Scripts\python.exe" -m pip install --upgrade pip
+```
+
+Instala las bibliotecas necesarias para el funcionamiento del proyecto:
+
+```powershell
 & "$venv\Scripts\python.exe" -m pip install -r requirements.txt
-if (-not (Test-Path -LiteralPath '.env')) {
-    Copy-Item -LiteralPath '.env.example' -Destination '.env'
-}
+```
+
+Comprueba que no existan dependencias incompatibles:
+
+```powershell
+& "$venv\Scripts\python.exe" -m pip check
+```
+
+Si la instalación fue correcta, aparecerá el mensaje:
+
+```text
+No broken requirements found.
+```
+
+También puedes comprobar que las principales bibliotecas se importen correctamente:
+
+```powershell
+& "$venv\Scripts\python.exe" -c "import langchain, langgraph, langchain_google_genai, chromadb, osmnx, networkx, numpy, sklearn, folium; print('Todas las bibliotecas principales se importaron correctamente')"
+```
+
+### 4. Configurar la clave de Gemini
+
+El proyecto utiliza Gemini para el chat, la lectura de imágenes y la generación de embeddings, por lo que estos servicios requieren conexión a internet.
+
+Si todavía no existe el archivo `.env`, créalo a partir de la plantilla:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abre el archivo para configurarlo:
+
+```powershell
 notepad .env
 ```
 
-Si `python` abre Microsoft Store o apunta a otro intérprete, usa la ruta del Python instalado para crear el entorno. En el equipo de Alex, el comando que funcionó fue:
+Agrega tu clave de Google AI Studio en la variable correspondiente:
 
-```powershell
-& 'C:\Users\pc\AppData\Local\Programs\Python\Python314\python.exe' -m venv $venv
+```text
+GOOGLE_API_KEY=tu_clave_de_api
 ```
 
-Guarda tu clave de Google AI Studio en `.env`, en la línea `GOOGLE_API_KEY=`. Gemini se usa para el chat, la lectura de imágenes y los embeddings, por lo que esos flujos requieren conexión a internet. En el primer uso de cada colección, Chroma crea el índice local en `chroma_db/`. El grafo se carga desde el archivo incluido.
+Guarda los cambios y cierra el editor. No compartas el archivo `.env` ni publiques tu clave en GitHub.
 
-## Ejecutar el proyecto
+### 5. Iniciar el asistente en consola
 
-Si abriste otra sesión de PowerShell, vuelve a asignar `$venv = Join-Path $env:USERPROFILE 'logi-venv'` antes de ejecutar estos comandos.
+Una vez instalado el entorno y configurada la clave, puedes iniciar el asistente.
 
-**Chat de consola**
+Si cerraste PowerShell o abriste una terminal nueva, primero vuelve a definir la ruta del entorno:
+
+```powershell
+$venv = Join-Path $env:USERPROFILE 'logi-venv'
+```
+
+Después, ejecuta:
 
 ```powershell
 & "$venv\Scripts\python.exe" main.py
 ```
 
-Para lanzar la demostración guiada, usa `& "$venv\Scripts\python.exe" main.py --demo`. La demo calcula la ruta del enunciado y solicita guardar un despacho de ejemplo.
+Si todo se inicia correctamente, aparecerá:
 
-**Notebook en VS Code**
+```text
+=== LogiAndes Asistente (escribe 'salir' para terminar) ===
 
-Abre `chat_logiandes_zhack.ipynb` en la carpeta del proyecto con las extensiones **Python** y **Jupyter**, selecciona `%USERPROFILE%\logi-venv\Scripts\python.exe` como kernel. Si no aparece en la lista, selecciona el intérprete por ruta y ejecuta la celda de código. La celda inicializa un chat nuevo cada vez que se ejecuta. El botón **Abrir último mapa** está disponible después del primer cálculo guardado.
+Tú:
+```
 
-**Notebook en el navegador**
+En ese momento puedes escribir tus consultas sobre normativa, mercados, notas de pedido y planificación de despachos.
+
+Para finalizar la conversación, escribe:
+
+```text
+salir
+```
+
+**Demostración guiada**
+
+También puedes ejecutar el modo de demostración:
 
 ```powershell
-& "$venv\Scripts\python.exe" -m notebook chat_logiandes_zhack.ipynb
+& "$venv\Scripts\python.exe" main.py --demo
 ```
+
+Este modo permite ejecutar el escenario de demostración incluido en el proyecto.
+
+### 6. Ejecutar el notebook 'chat_logiandes_interfaz'w en Visual Studio Code
+
+Para utilizar la interfaz interactiva:
+
+1. Abre la carpeta del proyecto en Visual Studio Code.
+2. Abre el archivo `chat_logiandes_interfaz.ipynb`.
+3. Comprueba que estén instaladas las extensiones **Python** y **Jupyter**.
+4. Selecciona el kernel de Python correspondiente al entorno virtual:
+
+   ```text
+   %USERPROFILE%\logi-venv\Scripts\python.exe
+   ```
+
+5. Si no aparece en la lista, selecciona la opción para elegir un intérprete por su ruta y busca el ejecutable dentro de `logi-venv\Scripts`.
+6. Ejecuta las celdas del notebook en orden.
+
+La primera celda inicializa una conversación nueva cada vez que se ejecuta. Después de realizar un cálculo de ruta, estará disponible el botón **Abrir último mapa**.
+
+### 7. Ejecutar el notebook en el navegador
+
+Si prefieres utilizar Jupyter Notebook desde el navegador, abre PowerShell en la carpeta del proyecto y ejecuta:
+
+```powershell
+$venv = Join-Path $env:USERPROFILE 'logi-venv'
+& "$venv\Scripts\python.exe" -m notebook chat_logiandes_interfaz.ipynb
+```
+
+Se iniciará el servidor de Jupyter y podrás acceder al notebook desde el navegador.
 
 ## Ejemplos
 
@@ -122,4 +253,3 @@ La consulta `San` es ambigua: apenas 0.010 puntos separan al primer candidato de
 - **Contexto.** Las 51 fichas suman 19.783 caracteres y el grafo suma 24.382.781 caracteres. Como aproximación de escala, al dividir por cuatro serían unos 4.946 y 6,1 millones de tokens, respectivamente. El tokenizador real puede producir otros valores. El orquestador recibe únicamente el contexto recuperado y las salidas de las herramientas. El planificador procesa el grafo localmente.
 - **Modelo y prompt.** Gemini 3.5 Flash-Lite coordina herramientas y lee notas con imagen. Se usa su configuración de muestreo predeterminada. El prompt incluye ejemplos de ruta individual y de flota, más instrucciones para pedir datos faltantes y conservar alertas del planificador.
 - **Ejemplo de costo.** Con 10.000 tokens de entrada y 2.000 tokens de salida acumulados entre las llamadas de una conversación, la generación costaría **USD 0,008** en el nivel estándar de pago, usando USD 0,30 y USD 2,50 por millón de tokens, respectivamente. Los volúmenes son ilustrativos. Los embeddings, la indexación inicial y cualquier otra operación se calculan aparte. El gasto real depende del uso facturado. [Tarifas de Gemini API](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite)
-
